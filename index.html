@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Небоскок — прыгай по платформам всё выше и выше!">
+  <meta name="theme-color" content="#5fb4f5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Небоскок">
+  <title>Небоскок</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Игровое поле"></canvas>
+    <div id="safe-probe" aria-hidden="true"></div>
+
+    <button id="btn-pause" class="icon-btn hidden" aria-label="Пауза">
+      <svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+    </button>
+    <button id="btn-fire" class="hidden" aria-label="Выстрел">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>
+    </button>
+    <div id="touch-hint" class="hidden" aria-hidden="true"><span>‹</span><span>›</span></div>
+
+    <!-- Главное меню -->
+    <section id="scr-menu" class="screen">
+      <h1 class="logo"><span class="l1">Небо</span><span class="l2">скок</span></h1>
+      <p class="best">Рекорд: <b id="menu-best">0</b></p>
+      <div class="menu-buttons">
+        <button class="btn big" id="btn-play">Играть</button>
+        <div class="row">
+          <button class="btn" id="btn-scores">Рекорды</button>
+          <button class="btn" id="btn-help">Как играть</button>
+        </div>
+        <button class="btn blue" id="btn-settings">Настройки</button>
+        <button class="btn ghost hidden" id="btn-install">Установить на телефон</button>
+      </div>
+    </section>
+
+    <!-- Пауза -->
+    <section id="scr-pause" class="screen dim hidden">
+      <div class="panel">
+        <h2>Пауза</h2>
+        <button class="btn big wide" id="btn-resume">Продолжить</button>
+        <button class="btn wide" id="btn-restart">Заново</button>
+        <button class="btn blue wide" id="btn-pause-settings">Настройки</button>
+        <button class="btn ghost wide" id="btn-pause-menu">В меню</button>
+      </div>
+    </section>
+
+    <!-- Конец игры -->
+    <section id="scr-over" class="screen dim hidden">
+      <div class="panel">
+        <h2>Игра окончена</h2>
+        <p class="reason" id="over-reason"></p>
+        <div class="new-record hidden" id="over-new">Новый рекорд!</div>
+        <div class="score-big" id="over-score">0</div>
+        <div class="stats">
+          <div><span>Рекорд</span><b id="over-best">0</b></div>
+          <div><span>Монстров</span><b id="over-kills">0</b></div>
+          <div><span>Время</span><b id="over-time">0:00</b></div>
+        </div>
+        <button class="btn big wide" id="btn-again">Ещё раз</button>
+        <button class="btn ghost wide" id="btn-over-menu">В меню</button>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section id="scr-settings" class="screen dim hidden">
+      <div class="panel">
+        <h2>Настройки</h2>
+        <div class="field">
+          <label>Управление</label>
+          <div class="seg" id="seg-control">
+            <button data-v="tilt">Наклон</button>
+            <button data-v="touch">Касания</button>
+          </div>
+          <p class="hint" id="control-hint"></p>
+        </div>
+        <div class="field" id="field-sens">
+          <label for="inp-sens">Чувствительность наклона: <b id="sens-val">1.0</b></label>
+          <input type="range" id="inp-sens" min="0.5" max="2" step="0.1">
+        </div>
+        <label class="toggle"><span>Звук</span><input type="checkbox" id="inp-sound"><i></i></label>
+        <label class="toggle"><span>Вибрация</span><input type="checkbox" id="inp-vibro"><i></i></label>
+        <button class="btn ghost wide danger" id="btn-reset">Сбросить рекорды</button>
+        <button class="btn big wide" id="btn-settings-back">Готово</button>
+      </div>
+    </section>
+
+    <!-- Как играть -->
+    <section id="scr-help" class="screen dim hidden">
+      <div class="panel scroll">
+        <h2>Как играть</h2>
+        <p class="lead">Пуфик прыгает сам — твоя задача направлять его и забраться как можно выше. Упал вниз — игра окончена.</p>
+        <h3>Управление</h3>
+        <ul class="plain">
+          <li><b>Наклон:</b> наклоняй телефон влево и вправо. Тап по экрану — выстрел в эту сторону.</li>
+          <li><b>Касания:</b> держи палец на левой или правой половине экрана. Стреляй кнопкой со звездой.</li>
+          <li><b>Клавиатура:</b> ← → или A/D, выстрел — пробел.</li>
+          <li>Ушёл за край экрана — появишься с другой стороны.</li>
+        </ul>
+        <h3>Платформы</h3>
+        <ul class="icons">
+          <li><canvas data-icon="normal"></canvas><span><b>Обычная</b> — надёжная опора.</span></li>
+          <li><canvas data-icon="move"></canvas><span><b>Ездящая</b> — двигается влево-вправо.</span></li>
+          <li><canvas data-icon="vmove"></canvas><span><b>Лифт</b> — плавает вверх-вниз.</span></li>
+          <li><canvas data-icon="vanish"></canvas><span><b>Облачная</b> — исчезает после прыжка.</span></li>
+          <li><canvas data-icon="break"></canvas><span><b>Трухлявая</b> — ломается, на неё не встать!</span></li>
+          <li><canvas data-icon="boom"></canvas><span><b>Взрывная</b> — мигает и взрывается через пару секунд.</span></li>
+        </ul>
+        <h3>Бонусы</h3>
+        <ul class="icons">
+          <li><canvas data-icon="spring"></canvas><span><b>Пружина</b> — высокий прыжок.</span></li>
+          <li><canvas data-icon="tramp"></canvas><span><b>Батут</b> — ещё выше и с сальто.</span></li>
+          <li><canvas data-icon="boots"></canvas><span><b>Прыгучие ботинки</b> — 6 высоких прыжков подряд.</span></li>
+          <li><canvas data-icon="propeller"></canvas><span><b>Кепка-пропеллер</b> — несёт вверх 3 секунды.</span></li>
+          <li><canvas data-icon="jetpack"></canvas><span><b>Реактивный ранец</b> — мощный рывок вверх.</span></li>
+          <li><canvas data-icon="shield"></canvas><span><b>Щит</b> — 10 секунд неуязвимости к монстрам и НЛО.</span></li>
+        </ul>
+        <h3>Опасности</h3>
+        <ul class="icons">
+          <li><canvas data-icon="blob"></canvas><span><b>Глазастик</b> — сидит на месте.</span></li>
+          <li><canvas data-icon="flyer"></canvas><span><b>Летун</b> — носится туда-сюда.</span></li>
+          <li><canvas data-icon="big"></canvas><span><b>Колючий громила</b> — нужно 3 выстрела.</span></li>
+          <li><canvas data-icon="ufo"></canvas><span><b>НЛО</b> — затягивает лучом, нужно 4 выстрела.</span></li>
+          <li><canvas data-icon="hole"></canvas><span><b>Чёрная дыра</b> — неуязвима, щит не спасает. Только облететь!</span></li>
+        </ul>
+        <p class="lead">Монстров можно победить, запрыгнув сверху, или выстрелом. В полёте с пропеллером или ранцем ты неуязвим.</p>
+        <button class="btn big wide" id="btn-help-back">Понятно!</button>
+      </div>
+    </section>
+
+    <!-- Рекорды -->
+    <section id="scr-scores" class="screen dim hidden">
+      <div class="panel">
+        <h2>Рекорды</h2>
+        <ol id="scores-list" class="scores"></ol>
+        <p class="hint" id="scores-games"></p>
+        <button class="btn big wide" id="btn-scores-back">Назад</button>
+      </div>
+    </section>
+
+    <div id="toast" class="hidden" role="status"></div>
+  </div>
+  <div id="rotate-hint"><div>Поверни телефон вертикально</div></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html><body style="margin:0;background:transparent">
+<canvas id="c"></canvas>
+<script type="module">
+import { drawHero, drawPlatform } from '../js/art.js';
+// ?size=512&pad=0.0&round=0
+const q = new URLSearchParams(location.search);
+const S = Number(q.get('size') || 512);
+const pad = Number(q.get('pad') || 0);     // доля «безопасной зоны» для maskable
+const c = document.getElementById('c');
+c.width = c.height = S;
+const ctx = c.getContext('2d');
+const g = ctx.createLinearGradient(0, 0, 0, S);
+g.addColorStop(0, '#5fb4f5');
+g.addColorStop(1, '#dff3ff');
+ctx.fillStyle = g;
+ctx.fillRect(0, 0, S, S);
+// облака
+ctx.fillStyle = 'rgba(255,255,255,.7)';
+for (const [x, y, r] of [[0.18, 0.22, 0.07], [0.27, 0.2, 0.09], [0.36, 0.23, 0.06], [0.78, 0.36, 0.06], [0.86, 0.34, 0.08]]) {
+  ctx.beginPath(); ctx.arc(x * S, y * S, r * S, 0, Math.PI * 2); ctx.fill();
+}
+const k = (S / 100) * (1 - pad * 2);
+ctx.save();
+ctx.translate(S / 2, S / 2);
+ctx.scale(k, k);
+drawPlatform(ctx, { type: 'normal', x: -32, y: 30, w: 64, h: 14, alpha: 1, fuse: -1 }, 0);
+drawHero(ctx, { x: 0, y: 26, face: 1, t: 1, squash: -0.04 });
+ctx.restore();
+document.title = 'ready';
+</script>
+</body></html>
